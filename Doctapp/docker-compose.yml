@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # 1. SQL Server (Relationnel)
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: doctapp_sql
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=DoctAppStrongP@ssw0rd!
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlvolume:/var/opt/mssql
+
+  # 2. MongoDB (Documents)
+  mongodb:
+      image: mongo:latest
+      container_name: doctapp_mongo
+       #environment:
+        #- MONGO_INITDB_ROOT_USERNAME=admin
+        #- MONGO_INITDB_ROOT_PASSWORD=mongo_password 
+      ports:
+        - "27017:27017"
+      volumes:
+        - mongovolume:/data/db
+
+  # 3. Redis (Cache)
+  redis:
+    image: redis:latest
+    container_name: doctapp_redis
+    ports:
+      - "6379:6379"
+
+  # 4. Cassandra (Logs & Historiques)
+  cassandra:
+    image: cassandra:latest
+    container_name: doctapp_cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=DoctAppCluster
+    volumes:
+      - cassandravolume:/var/lib/cassandra
+
+  # 5. Neo4j (Graphes)
+  neo4j:
+    image: neo4j:latest
+    container_name: doctapp_neo4j
+    environment:
+      - NEO4J_AUTH=neo4j/neo4j_password
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    volumes:
+      - neo4jvolume:/data
+
+volumes:
+  sqlvolume:
+  mongovolume:
+  cassandravolume:
+  neo4jvolume:
